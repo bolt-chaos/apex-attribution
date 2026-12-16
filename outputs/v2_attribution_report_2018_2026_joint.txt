@@ -1,53 +1,53 @@
 ====================================================================
 v2 RACE-OUTCOME ATTRIBUTION (continuous skill/pace nodes)
 ====================================================================
-classified rows: 3273   graph: driver_skill->car_pace hiring edge (confounder in the graph)
+classified rows: 3424   graph: driver_skill->car_pace hiring edge (confounder in the graph)
 
 [1] INTERVENTIONAL car-effect vs driver-effect  (do()-sets both roots -> graph-robust)
-    CAR effect    (median driver, sweep car 0.32..2.77%):  13.29 positions
-    DRIVER effect (median car, sweep skill -0.52..+0.63%):  9.45 positions
-    -> car 13.3 vs driver 9.5 positions (car ahead). v1 was car 2.3 << driver 8.4.
+    CAR effect    (median driver, sweep car 0.33..2.76%):  12.77 positions
+    DRIVER effect (median car, sweep skill -0.53..+0.62%):  8.01 positions
+    -> car 12.8 vs driver 8.0 positions (car ahead). v1 was car 2.3 << driver 8.4.
 
 [2] NECESSITY — would the result have happened BUT FOR the car / the driver? (rung-3)
-    of 564 podiums (finish <= P3) actually achieved, fraction LOST if we
+    of 588 podiums (finish <= P3) actually achieved, fraction LOST if we
     counterfactually downgrade ONE factor (abduct luck, swap factor, replay):
-      BUT FOR the car   (car_pace -> midfield):    84% of podiums lost
-      BUT FOR the driver (driver_skill -> median): 64% of podiums lost
+      BUT FOR the car   (car_pace -> midfield):    90% of podiums lost
+      BUT FOR the driver (driver_skill -> median): 79% of podiums lost
     -> the CAR is more often necessary for a podium (robust to the confounding-graph choice, unlike ICC).
-    most car-dependent podiums:   kimi-raikkonen 100%, oscar-piastri 100%, valtteri-bottas 100%
-    most driver-dependent podiums: Alonso 100%, Verstappen 92%, carlos-sainz-jr 90%
+    most car-dependent podiums:   kimi-antonelli 100%, kimi-raikkonen 100%, Hamilton 100%
+    most driver-dependent podiums: Alonso 100%, Verstappen 96%, Norris 92%
 
 [3] counterfactual 'put driver in another car' (same driver + same luck)
-    Alonso    : P3 in aston-martin -> P2 if in red-bull (same driver+luck)
-    Albon     : P13 in williams -> P9 if in red-bull (same driver+luck)
-    Sargeant  : P12 in williams -> P7 if in ferrari (same driver+luck)
+    Alonso    : P3 in aston-martin -> P4 if in red-bull (same driver+luck)
+    Albon     : P13 in williams -> P8 if in red-bull (same driver+luck)
+    Sargeant  : P12 in williams -> P6 if in ferrari (same driver+luck)
 
 [4] OLS standardized betas (gcm-independent ground truth)
-    finish ~ skill+pace      : {'driver_skill': 0.33, 'car_pace': 0.5}
-    finish ~ skill+pace+grid : {'driver_skill': 0.19, 'car_pace': 0.28, 'grid': 0.45}
+    finish ~ skill+pace      : {'driver_skill': 0.31, 'car_pace': 0.52}
+    finish ~ skill+pace+grid : {'driver_skill': 0.19, 'car_pace': 0.3, 'grid': 0.44}
 
 [5] ICC variance share (DESCRIPTIVE ONLY — population/era-dependent, NOT structural)
     intrinsic_causal_influence assumes INDEPENDENT root noise, but skill<->pace are
     correlated (corr 0.52; good drivers hired into good cars). So the share is
-    graph-dependent and swings by 37pp on that modelling choice:
-      independent roots:  car 37.4% / driver 13.0%
-      + hiring edge:      car 0.8% / driver 49.0%
+    graph-dependent and swings by 41pp on that modelling choice:
+      independent roots:  car 41.7% / driver 12.2%
+      + hiring edge:      car 0.9% / driver 54.5%
     That swing can flip the car-vs-driver verdict, while [1]/[2] barely move -- which is
     exactly why ICC is NOT the headline. Full node breakdown (hiring-edge graph):
-      driver_skill     11.381    49.0%
-      finish_pos        9.935    42.8%
-      grid              1.716     7.4%
-      car_pace          0.185     0.8%
-      circuit_type      0.009     0.0%
+      driver_skill     12.623    54.5%
+      finish_pos        8.778    37.9%
+      grid              1.546     6.7%
+      car_pace          0.199     0.9%
+      circuit_type     -0.013     0.1%
 ====================================================================
 VERDICT (honest) — lead with the graph-robust measures
 ====================================================================
   ROBUST (interventional / counterfactual — invariant to how confounding is modelled):
-    - car effect 13.3 vs driver effect 9.5 positions  (car ahead)
-    - but-for a podium: 84% need the car vs 64% need the driver
-    - OLS finish ~ skill 0.33, pace 0.5
-  DESCRIPTIVE (ICC variance share — do NOT headline): car 1%/driver 49%
-    (hiring edge) vs car 37%/driver 13% (independent roots) --
-    swings 37pp with the graph, so it is not a structural answer.
+    - car effect 12.8 vs driver effect 8.0 positions  (car ahead)
+    - but-for a podium: 90% need the car vs 79% need the driver
+    - OLS finish ~ skill 0.31, pace 0.52
+  DESCRIPTIVE (ICC variance share — do NOT headline): car 1%/driver 55%
+    (hiring edge) vs car 42%/driver 12% (independent roots) --
+    swings 41pp with the graph, so it is not a structural answer.
   NET: on the wide era, by every graph-robust measure the car at least matches the driver;
   the old ICC 'car dominates X%' headline was partly an independent-roots artifact.

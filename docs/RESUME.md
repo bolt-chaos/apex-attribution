@@ -19,7 +19,7 @@ car variation the window spans):
 | era | car (median, 90% CrI) | driver | P(car>driver) |
 |---|---|---|---|
 | 2018–2025 (4 yr) | 31.9% [23, 42] | 21.4% [13, 29] | 73% (overlapping) |
-| 2018–2026 (+ new regs, 15/23 rounds) | 38.7% [33, 51] | 13.9% [7, 21] | 100% (separated) |
+| 2018–2026 (+ new regs, full season) | 40.1% [32, 47] | 14.0% [10, 20] | 97% (separated) |
 | 2006–2025 (20 yr) | 43.6% [35, 48] | 12.4% [6, 15] | 100% (separated) |
 
 `v1/` (categorical SCM) is the documented baseline that **fails** identification — do not trust v1 numbers.
@@ -109,6 +109,25 @@ The same flip moved the car-swap `finish_mesh` by 1.8 positions on average (max 
 Both meshes (main + cross-era) now average `MESH_FITS=10` fits, which are stable to ~0.4 positions,
 with the per-cell sample budget split across fits. Export takes ~7 min (was ~2). NOT changed: the
 ICC in `attribution_v2.py` reports is still a single fit, but ICC is never headlined there.
+
+**2026 COMPLETE — refreshed to f1db `v2026.23.0` (2026-12-16): all 23 rounds.** Full chain re-run on
+2018–2026 (43 drivers, Câmara new; quali-RW R-hat 1.000 with `--tune 3000 --draws 1500`, joint 1.010,
+incident 1.000). Upstream also corrected a few older rows (Bottas 2023 R10 duplicate quali row,
+reason relabels; Stroll 2025 R23 collision → puncture is the only category change; `sochi` →
+`sirius` circuit id, unused). Forecast scorecard, final: season-long **82% (9/11)** by mean-gap
+sign, race 63%, corr 0.66, MAE 0.39 vs predict-zero 0.37 — but by COUNT it is **7/11 (~64%)**:
+Antonelli beat Russell 15–8 and Hamilton beat Leclerc 12–11 while the mean gap (0.02–0.03%) scores
+both as hits. Quali-RW: interventional 12.4 vs 8.6, OLS 0.37/0.44, ICC 40.1 [32, 47] / 14.0 [10, 20],
+P(car>driver) 97%. Joint (site): interventional 12.8 vs 8.0, `era.json` 2018–2026 car 40.7 / driver
+14.2 (other eras byte-identical), `partialSeason` now `null`.
+**KNOWN ISSUE — necessity hook is reference-fragile:** masthead reads 84/64 → **90/79**, but the
+driver jump is an artifact. `necessity_query` downgrades to the single median driver; the 43rd
+driver moved that median by 0.012% and the HistGB `finish_pos` mechanism is a step function, so
+driver necessity swings 50–79% over a ±0.045% reference band (47–69% on the 15-round data). Seeds
+don't matter (8 seeds identical). Band-averaged: driver 57% → 60%, car ~91% both. FOLLOW-UP: make
+the reference robust (band-average) in `attribution_v2.necessity_query`, then re-export
+`necessity.json`. Verified on the joint table; quali-RW (65 → 80) assumed to be the same effect.
+Still NOT re-run on 2018–2026: `backtest_race.py`, `unified_metric.py`, `insights.py`, cross-era.
 
 Site moved to 2018–2026 (PR after #56): joint re-fit `_2018_2026_joint` (R-hat 1.020, rho +0.91)
 now drives car-swap / arcs / H2H, so Cadillac, Audi, Hadjar-at-RBR and Lindblad are selectable;

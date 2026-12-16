@@ -8,20 +8,20 @@ with --hiring-edge; see attribution_v2's specification check) — a graph uncert
 DWARFS the sampling one below. The graph-robust car-vs-driver answer is the interventional
 / necessity result in attribution_v2, not this variance share.
 
-    car_pace           median  38.7%   90% CrI [ 32.8,  50.5]
-    driver_skill       median  13.9%   90% CrI [  6.9,  21.4]
-    grid               median   9.2%   90% CrI [  6.7,  11.9]
-    finish_pos resid   median  36.2%   90% CrI [ 32.1,  41.7]
+    car_pace           median  40.1%   90% CrI [ 32.1,  46.9]
+    driver_skill       median  14.0%   90% CrI [  9.6,  20.1]
+    grid               median   8.6%   90% CrI [  6.3,  11.8]
+    finish_pos resid   median  35.5%   90% CrI [ 31.8,  43.2]
 
-    driver:car ratio   median  0.4x   90% CrI [0.1, 0.7]
+    driver:car ratio   median  0.3x   90% CrI [0.2, 0.6]
 
-    P(car > driver) across draws = 100%   <- is 'car leads' real?
+    P(car > driver) across draws = 97%   <- is 'car leads' real?
 
-    vs POINT estimate (ICC on posterior mean): car 39.4%, driver 14.9% (ratio 0.4x)
+    vs POINT estimate (ICC on posterior mean): car 39.2%, driver 17.4% (ratio 0.4x)
 
 [INTERPRETATION]
-    Car share:    point 39.4% -> posterior median 38.7% (90% CrI [32.8, 50.5]).
-    Driver share: point 14.9% -> posterior median 13.9% (90% CrI [6.9, 21.4]).
-    Driver:car ratio median 0.4x.   P(car > driver) = 100%.
+    Car share:    point 39.2% -> posterior median 40.1% (90% CrI [32.1, 46.9]).
+    Driver share: point 17.4% -> posterior median 14.0% (90% CrI [9.6, 20.1]).
+    Driver:car ratio median 0.3x.   P(car > driver) = 97%.
     'CAR LEADS' IS ROBUST: car > driver in >=95% of posterior draws, even after
     propagating the full skill/pace uncertainty. The headline holds.
