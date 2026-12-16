@@ -38,9 +38,9 @@ the model down to ~300 KB of JSON in `site/public/data/` (downsampled posterior 
 precomputed `E[finish]` mesh for in-browser bilinear interpolation); a Vite + React + TypeScript app
 in [`site/`](site/) reads it. It runs on the **joint 2018–2026** model, so the current grid (Cadillac,
 Audi, Hadjar at Red Bull, rookie Lindblad) is selectable; 2018–2025 stays on the era slider for
-comparison. Because 2026 is only half-raced, features whose selection leans on it show an inline
+comparison. While a season is still being raced, features whose selection leans on it show an inline
 caveat — driven by a `partialSeason` field the exporter derives from f1db's real round counts, so it
-clears itself when the season ends. Every query is either a lookup into posterior draws or a smooth
+cleared itself when 2026 finished. Every query is either a lookup into posterior draws or a smooth
 function of `(skill, pace)`, so nothing needs Python at runtime. See
 [`site/DATA.md`](site/DATA.md) for the artifact schema. A GitHub Actions workflow rebuilds and
 deploys to Pages on every change under `site/`; regenerate the data locally with:
@@ -194,7 +194,7 @@ even wider intervals).
   | era | car (median, 90% CrI) | driver | P(car>driver) |
   |---|---|---|---|
   | 2018–2025 (4 yr) | 31.9% [23, 42] | 21.4% [13, 29] | 73% (overlapping) |
-  | 2018–2026 (+ new regs, 15/23 rounds) | 38.7% [33, 51] | 13.9% [7, 21] | **100%** (separated) |
+  | 2018–2026 (+ new regs, full season) | 40.1% [32, 47] | 14.0% [10, 20] | **97%** (separated) |
   | 2006–2025 (20 yr) | 43.6% [35, 48] | 12.4% [6, 15] | **100%** (separated) |
 
   A 20-year window spans huge car variation (multiple reg eras, dominant vs terrible cars), so the
@@ -267,72 +267,93 @@ would require the unbuilt target-season cars, so it is not.
 
 ## The 2026 season: scoring that forecast, and what the reg reset did to the split
 
-f1db `v2026.15.1` brings 2026 through round 15 (Australia → Azerbaijan; 15 of 23 rounds — the
-calendar grew from 22 to 23 when Bahrain was reinstated as round 16). Rounds 12–15 were added on top
-of the original summer-break import (`v2026.11.0`); 2018–2025 rows are byte-identical across the two
-pins. Two things fall out — one a validation, one a result.
+f1db `v2026.23.0` carries the **complete 2026 season** — all 23 rounds, Australia → Abu Dhabi (the
+calendar grew from 22 to 23 when Bahrain was reinstated as round 16). It was imported in three steps
+(`v2026.11.0` at the summer break, `v2026.15.1` after Azerbaijan, then the full season). Upstream
+also made a handful of small corrections to older rows in this release (a duplicated Bottas 2023
+qualifying row, some retirement-reason relabels — only Stroll's 2025 Abu Dhabi DNF changes category,
+collision → puncture — and a circuit-id rename nothing here uses). Two things fall out — one a
+validation, one a result.
 
 **1. The forecast, scored** ([`v2/score_forecast.py`](v2/score_forecast.py)). The 2026 projection above
 was published before a single 2026 lap was run, so scoring it against reality is a *genuinely*
 prospective test — stronger than the backtest, which merely held seasons out. The forecast model
-(`v2_idata_2018_2025_sess_rw.pkl`) is unchanged and nothing was retuned. Against rounds 1–15:
+(`v2_idata_2018_2025_sess_rw.pkl`) is unchanged and nothing was retuned. Against the full season:
 
-- **Season-long teammate H2H: 82% (9/11 pairs)**; race-level **61%**; correlation **0.59** season-long
-  (was 70% / 58% / 0.39 after 11 rounds — the forecast *improved* as more of the season came in).
-  Comparable to the backtest's 80%/67%, despite 2026 being a new car generation.
-- **The confident calls held**: Verstappen > Hadjar (won 9/11), Alonso > Stroll (11/13), Gasly >
-  Colapinto (10/15). A new pair appeared: **Lawson stood in at Red Bull for rounds 12–14** (Tsunoda
-  at Racing Bulls), and Verstappen > Lawson (P=86%) went 3/3.
-- **Read Russell/Antonelli with care.** The scorer rates a pair by the sign of the season-mean gap,
-  and Russell is now ahead on that by just **0.01%**, so it flips from miss to "hit". But
-  **Antonelli leads the count 10–5**. Counted by who out-qualified whom more often, it is still the
-  forecast's clearest miss (predicted P=70% for Russell), and the honest season-long figure is
-  **~73% (8/11)**. The two remaining misses are near-coin-flips (Pérez > Bottas, Hülkenberg >
-  Bortoleto, predicted at P≈51–55%).
-- **Honest negative:** mean absolute error **0.41%** still *loses* to a predict-zero baseline (0.38%). The
-  reg reset widened the field 2.5× (mean within-race grid SD 0.46% → 1.15%), so real teammate gaps
+- **Season-long teammate H2H: 82% (9/11 pairs)** by the scorer's rule (sign of the season-mean gap);
+  race-level **63%** (218 teammate comparisons); correlation **0.66** season-long. The trajectory
+  across the three imports was 70% / 58% / 0.39 → 82% / 61% / 0.59 → 82% / 63% / 0.66. Comparable
+  to the backtest's 80%/67%, despite 2026 being a new car generation.
+- **The confident calls held**: Verstappen > Hadjar (won 13/18), Alonso > Stroll (19/21), Gasly >
+  Colapinto (16/23), plus Verstappen > Lawson (3/3) from Lawson's three-race stand-in at Red Bull
+  (rounds 12–14). Two lower-confidence calls came in emphatically: Sainz > Albon (19/22) and
+  Bearman > Ocon (12/17).
+- **82% flatters the forecast — read it as ~64%.** Two of the nine "hits" rest on season-mean gaps
+  of 0.02–0.03% while the *count* went the other way: **Antonelli out-qualified Russell 15–8**
+  (predicted P=68% for Russell — still the forecast's clearest miss) and Hamilton edged Leclerc
+  12–11. Counted by who out-qualified whom more often, the forecast gets **7 of 11**, with one of
+  the two scored misses an exact tie (Bortoleto/Hülkenberg 11–11) and the other 12–11 (Pérez over
+  Bottas) — both predicted as near coin-flips (P≈51–54%).
+- **Honest negative:** mean absolute error **0.39%** still *loses* to a predict-zero baseline (0.37%). The
+  reg reset widened the field 2.4× (mean within-race grid SD 0.46% → 1.09%), so real teammate gaps
   got bigger than a converged-era model expects. The skill *ordering* survives; the *magnitudes* are
   mis-scaled. Read accuracy and correlation, not MAE.
-- Interval coverage stayed **conservative** (50%→65%, 80%→92%, 90%→97%), same direction as the
+- Interval coverage stayed **conservative** (50%→66%, 80%→92%, 90%→97%), same direction as the
   backtest — the model over-states its own uncertainty even across a regulation change.
-- Rookie **Arvid Lindblad** has no pre-2026 estimate, so his pairing is unscoreable.
+- Rookies **Arvid Lindblad** and **Rafael Câmara** (four races for Haas in place of Ocon) and
+  one-race stand-in Ryō Hirakawa (round 19, also Haas) have no pre-2026 estimate, so their pairings are unscoreable.
 
 See [`figures/forecast_scorecard_2026.png`](figures/forecast_scorecard_2026.png).
 
 **2. The reg reset re-stratified the grid, and the car's share jumped.** 2026 spread the field
-wide open — mean quali gap 1.25% (2025) → 2.01%, with Mercedes at ~0.5% and Aston Martin/Cadillac
-beyond 4.2%. Re-running the whole pipeline on **2018–2026** (single 42-driver teammate component;
-Cadillac, Audi and Lindblad all chain in cleanly; R-hat 1.000) moves every measure toward the car:
+wide open — mean quali gap 1.25% (2025) → 2.01%, with Mercedes at ~0.3% and Aston Martin/Cadillac
+beyond 4.2%. Re-running the whole pipeline on **2018–2026** (single 43-driver teammate component;
+Cadillac, Audi, Lindblad and Câmara all chain in cleanly; R-hat 1.000) moves the measures toward
+the car:
 
 | measure (same code, quali-RW latents) | 2018–2025 | **2018–2026** |
 |---|---|---|
-| interventional car vs driver (positions) | 10.4 vs 7.8 | **11.9 vs 9.4** |
-| but-for a podium: car / driver | 93% / 84% | **96% / 65%** |
-| OLS `finish ~ skill, pace` | 0.41 / 0.38 (skill ahead) | **0.39 / 0.42** (pace ahead) |
-| ICC car / driver, P(car>driver) | 31.9 / 21.4, 73% | **38.7 / 13.9, 100%** |
+| interventional car vs driver (positions) | 10.4 vs 7.8 | **12.4 vs 8.6** |
+| but-for a podium: car / driver | 93% / 84% | **95% / 80%** (driver figure fragile — see below) |
+| OLS `finish ~ skill, pace` | 0.41 / 0.38 (skill ahead) | **0.37 / 0.44** (pace ahead) |
+| ICC car / driver, P(car>driver) | 31.9 / 21.4, 73% | **40.1 / 14.0, 97%** |
 
-The driver's *necessity* for a podium falls hardest (84% → 65%): when the machinery is stratified
-this steeply, a front-running car carries a podium largely on its own. This is the era-dependence
-finding sharpened — **15 rounds** of post-reset racing shifts the split about as far as adding
-twelve earlier years does. It is emphatically **not** evidence that drivers got worse in 2026; it is
-the same drivers measured against a much wider spread of cars.
+With the full season in, the interventional gap widened (11.9 vs 9.4 after 15 rounds → 12.4 vs
+8.6), OLS `pace` pulled further ahead of `skill`, and the ICC shares held (38.7 / 13.9 → 40.1 /
+14.0; P(car>driver) 100% → 97%, one of 30 posterior draws now puts the driver ahead). This is the
+era-dependence finding sharpened — **one season** of post-reset racing shifts the split about as far
+as adding twelve earlier years does. It is emphatically **not** evidence that drivers got worse in
+2026; it is the same drivers measured against a much wider spread of cars.
 
-**On the joint (race-pace) model — the one the site runs on** — the same extension is directionally
-identical but *milder* than the quali-RW table above, which is worth stating plainly rather than
-quoting the louder number: R-hat 1.010, `rho` +0.91. Necessity moves **car 82% / driver 68% →
-84% / 64%**; interventional car 10.6 → **13.3** vs driver 10.1 → **9.5**; OLS `pace` 0.47 → **0.50**
-vs `skill` 0.35 → **0.33**. The site's per-era ICC shares (`era.json`) are now the mean of 5 seeded SCM
-fits, because a single fit is unstable: gcm's auto-assignment flips `finish_pos` between a linear
-and a gradient-boosted mechanism depending on the seed, which alone moves the car share by 2.5–4.5pp
-(between-fit SD, shipped as `carPctSd`). Seeds are per era, so an unchanged era re-exports
-identically. Even averaged, differences of a couple of points between windows are within noise.
+**The driver's podium-necessity number is not stable enough to read a trend from.** It went
+57% → 65% → 80% across the three imports on quali-RW and 61% → 64% → 79% on the joint model, which
+looks like the driver recovering. It is not: on the joint model the entire last jump comes from where
+the counterfactual "median driver" happens to sit. Adding a 43rd driver (Câmara) moved that median
+by 0.012% of lap time, and the gradient-boosted `finish_pos` mechanism is a step function of skill,
+so the answer swings between **50% and 79%** as the reference moves by a few hundredths of a percent
+(the 15-round data shows the same 47–69% wobble). It is *not* seed noise — eight seeds give an
+identical 90 / 79. Averaged over a ±0.045% band of reference skills, driver necessity is **57% at
+15 rounds and 60% at 23**, and car necessity ~91% at both. So the defensible reading is
+**car ≈ 90%, driver ≈ 60%, essentially unchanged by the last eight races**; the single-reference
+figures are reported as the pipeline produces them, and making the reference robust (band-average,
+as `era.json` already averages fits) is a follow-up.
+
+**On the joint (race-pace) model — the one the site runs on** — R-hat 1.010, `rho` +0.92. Necessity
+(single reference, see above) moves **car 84% / driver 64% → 90% / 79%**; interventional car 13.3 →
+**12.8** vs driver 9.5 → **8.0**; OLS `pace` 0.50 → **0.52** vs `skill` 0.33 → **0.31**. The site's
+per-era ICC shares (`era.json`) are the mean of 5 seeded SCM fits, because a single fit is unstable:
+gcm's auto-assignment flips `finish_pos` between a linear and a gradient-boosted mechanism depending
+on the seed, which alone moves the car share by 2.5–4.5pp (between-fit SD, shipped as `carPctSd`).
+On that measure 2018–2026 now reads car **40.7%** (sd 2.9) / driver **14.2%** (sd 1.6), up from
+35.9 / 15.6 at 15 rounds. Seeds are per era, so the three unchanged eras re-exported byte-identically.
 The robust statement is the *ratio*: the driver's contribution shrinks against a much wider spread
 of cars.
 
-**Caveat: partial season.** 2026 contributes 15 of 23 rounds, so per-driver 2026 skill cells and the
-new constructors' pace are estimated on partial data with correspondingly wide intervals. The
-2018–2025 artifacts are preserved unchanged as the converged-era baseline; treat 2018–2026 as the
-current-regs view, to be refreshed when the season completes.
+**The season is complete**, so the partial-season caveat is gone (`manifest.partialSeason` is `null`
+and the site's inline note cleared itself). One year of a new formula is still one year: the new
+constructors' pace and the rookies' skill rest on a single season, and Câmara's on four races. The
+2018–2025 artifacts are preserved unchanged as the converged-era baseline. Not re-run on 2018–2026:
+`backtest_race.py`, `unified_metric.py`, `insights.py`, and the cross-era model (all still 2025-ending).
 
 **Over-/under-rated drivers** ([`v2/insights.py`](v2/insights.py)) — the fun question the model
 uniquely answers: *is a driver flattered or robbed by their machinery?* For each driver it contrasts
@@ -466,7 +487,7 @@ brew install python@3.12
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-python scripts/download_data.py      # caches f1db SQLite under data/ (pinned: v2026.15.1)
+python scripts/download_data.py      # caches f1db SQLite under data/ (pinned: v2026.23.0)
 python scripts/build_dataset.py      # writes data/f1_results.parquet (+ .csv)
 ```
 

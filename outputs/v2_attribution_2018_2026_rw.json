@@ -1,116 +1,116 @@
 {
  "tag": "_2018_2026_rw",
  "data": "f1_scm_v2_2018_2026_rw.parquet",
- "nRows": 3273,
+ "nRows": 3424,
  "hiringEdge": true,
  "interventional": {
-  "carSpread": 11.949,
-  "driverSpread": 9.4,
+  "carSpread": 12.382,
+  "driverSpread": 8.582,
   "verdict": "car ahead"
  },
  "necessity": {
   "threshold": 3,
-  "nPodiums": 564,
-  "pnCar": 0.961,
-  "pnDriver": 0.6472,
+  "nPodiums": 588,
+  "pnCar": 0.9541,
+  "pnDriver": 0.7959,
   "perDriver": {
    "carlos-sainz-jr": {
     "n": 29,
     "pnCar": 0.8621,
-    "pnDriver": 0.8276
+    "pnDriver": 0.931
    },
    "charles-leclerc": {
-    "n": 54,
-    "pnCar": 0.9444,
-    "pnDriver": 0.8704
+    "n": 56,
+    "pnCar": 0.9643,
+    "pnDriver": 0.9286
    },
    "daniel-ricciardo": {
     "n": 5,
-    "pnCar": 0.8,
+    "pnCar": 1.0,
     "pnDriver": 0.8
    },
    "fernando-alonso": {
     "n": 9,
     "pnCar": 1.0,
-    "pnDriver": 0.8889
+    "pnDriver": 1.0
    },
    "george-russell": {
-    "n": 32,
-    "pnCar": 0.9688,
-    "pnDriver": 0.875
+    "n": 33,
+    "pnCar": 0.9394,
+    "pnDriver": 0.8485
    },
    "kimi-antonelli": {
-    "n": 15,
+    "n": 21,
     "pnCar": 1.0,
-    "pnDriver": 0.2
+    "pnDriver": 0.7143
    },
    "kimi-raikkonen": {
     "n": 12,
     "pnCar": 1.0,
-    "pnDriver": 0.1667
+    "pnDriver": 0.5833
    },
    "lando-norris": {
-    "n": 49,
-    "pnCar": 0.8367,
-    "pnDriver": 0.898
+    "n": 51,
+    "pnCar": 0.8627,
+    "pnDriver": 0.9412
    },
    "lewis-hamilton": {
-    "n": 90,
-    "pnCar": 0.9778,
-    "pnDriver": 0.4556
+    "n": 92,
+    "pnCar": 0.9891,
+    "pnDriver": 0.6087
    },
    "max-verstappen": {
-    "n": 123,
-    "pnCar": 0.9837,
-    "pnDriver": 0.9593
+    "n": 130,
+    "pnCar": 0.9692,
+    "pnDriver": 1.0
    },
    "oscar-piastri": {
-    "n": 28,
+    "n": 31,
     "pnCar": 1.0,
-    "pnDriver": 0.5714
+    "pnDriver": 0.9355
    },
    "pierre-gasly": {
     "n": 5,
-    "pnCar": 0.8,
-    "pnDriver": 0.4
+    "pnCar": 0.6,
+    "pnDriver": 0.8
    },
    "sebastian-vettel": {
     "n": 23,
-    "pnCar": 1.0,
-    "pnDriver": 0.3043
+    "pnCar": 0.913,
+    "pnDriver": 0.4783
    },
    "sergio-perez": {
     "n": 32,
-    "pnCar": 1.0,
-    "pnDriver": 0.3125
+    "pnCar": 0.9375,
+    "pnDriver": 0.875
    },
    "valtteri-bottas": {
     "n": 45,
     "pnCar": 1.0,
-    "pnDriver": 0.0889
+    "pnDriver": 0.2222
    }
   }
  },
  "ols": {
   "skillPace": {
-   "driver_skill": 0.39,
-   "car_pace": 0.42
+   "driver_skill": 0.37,
+   "car_pace": 0.44
   },
   "skillPaceGrid": {
    "driver_skill": 0.21,
-   "car_pace": 0.2,
-   "grid": 0.49
+   "car_pace": 0.22,
+   "grid": 0.48
   }
  },
  "icc": {
-  "corrSkillPace": 0.4609,
+  "corrSkillPace": 0.4616,
   "independentRoots": {
-   "carPct": 35.85,
-   "driverPct": 12.19
+   "carPct": 34.99,
+   "driverPct": 15.59
   },
   "hiringEdge": {
-   "carPct": 2.78,
-   "driverPct": 52.75
+   "carPct": 1.63,
+   "driverPct": 49.84
   }
  }
 }
